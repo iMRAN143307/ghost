@@ -5,7 +5,7 @@ import sys
 
 pygame.mixer.pre_init(44100, -16, 2, 4096)
 pygame.init()
-screen = pygame.display.set_mode((1440, 960))
+screen = pygame.display.set_mode((1280, 720))
 
 def resource_path(relative_path):
     try:
@@ -24,6 +24,15 @@ async def main():
                return pygame.transform.scale(unscaled, size)
            else:
                return unscaled
+
+    dpo = load_and_scale("dpo")
+    po = load_and_scale("po")
+    ghost = load_and_scale("ghost")
+
+    level = 1
+    playermode = "ghost"
+    level1 = {(120, 300, 238, 545, "dpo"), (500, 330, 560, 390, "switch1"), (650, 0, 675, 720, "gate1")}
+
     running = True
 
     while running:
