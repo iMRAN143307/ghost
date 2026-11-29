@@ -31,6 +31,8 @@ async def main():
 
     level = 1
     playermode = "ghost"
+    pcoords = [120, 600]
+    buttondelay = 20
     level1 = {(120, 300, 238, 545, "dpo"), (500, 330, 560, 390, "switch1"), (650, 0, 675, 720, "gate1")}
 
     running = True
@@ -41,6 +43,18 @@ async def main():
             if event.type == pygame.QUIT:
                 running = False
 
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_w]:
+            pcoords[1] -= 1
+        if keys[pygame.K_s]:
+            pcoords[1] += 1
+        if keys[pygame.K_a]:
+            pcoords[0] -= 1
+        if keys[pygame.K_d]:
+            pcoords[0] += 1
+
+        screen.fill("black")
+        screen.blit(ghost, pcoords)
         pygame.display.flip()
         await asyncio.sleep(0)
 
