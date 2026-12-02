@@ -8,11 +8,12 @@ pygame.mixer.pre_init(44100, -16, 2, 4096)
 pygame.init()
 screen = pygame.display.set_mode((1280, 720))
 
-GW = 115.0
-GH = 190.0
-HW = 118.0
-HH = 240.0
+GW = 57.5
+GH = 95.0
+HW = 59
+HH = 120
 RESET = pygame.USEREVENT + 1
+NEXT = pygame.USEREVENT + 2
 
 def resource_path(relative_path):
     try:
@@ -24,23 +25,24 @@ def resource_path(relative_path):
 async def main():
     def load_and_scale(filename, size=None, transparency=None):
            if transparency is not None:
-               unscaled = pygame.image.load(resource_path(f"{filename}.png")).convert()
-           else:
                unscaled = pygame.image.load(resource_path(f"{filename}.png")).convert_alpha()
+           else:
+               unscaled = pygame.image.load(resource_path(f"{filename}.png")).convert()
            if size is not None:
                return pygame.transform.scale(unscaled, size)
            else:
                return unscaled
 
-    dpo = load_and_scale("dpo")
-    po = load_and_scale("po")
-    ghost = load_and_scale("ghost")
+    dpo = load_and_scale("dpo", (HW, HH), True)
+    po = load_and_scale("po", (HW, HH), True)
+    ghost = load_and_scale("ghost", (GW, GH), True)
 
     playermode = "ghost"
     pcoords = [120.0, 720.0 - GH]
     buttondelay = 20
     found = 0
-    level1 = {(120, 300, 120 + HW, 300 + HH, "dpo"), (500, 330, 560, 390, "switch", 1), (650, 0, 675, 720, "gatedown", 1), (500, 410, 560, 470, "rock"), (900, 50, 960, 150, "door")}
+    hnums = 1
+    level1 = {(120, 300, 120 + HW, 300 + HH, "dpo"), (500, 330, 560, 390, "switch", 1), (650, 0, 675, 720, "gatedown", 1), (500, 410, 560, 470, "rock"), (900, 50, 1000, 200, "door")}
     level2 = {}
     level = level1
     current = copy.deepcopy(level1)
@@ -55,8 +57,15 @@ async def main():
             if event.type == pygame.QUIT:
                 running = False
             if event.type == RESET:
+                hnums = 0
+                for item in level:
+                    if item[4] == "dpo":
+                        hnums += 1
+                playermode = "ghost"
                 current = copy.deepcopy(level)
                 pcoords = [120.0, 720.0 - GH]
+            if event.type == NEXT and level == level1:
+                level = level2
 
         keys = pygame.key.get_pressed()
         if keys[pygame.K_w]:
@@ -93,7 +102,7 @@ async def main():
             pcoords[1] = 720 - HH
         elif pcoords[1] < 0:
             pcoords[1] = 0
-        screen.fill("black")
+        screen.fill((185, 100, 255))
         for item in current:
             if item[4] == "dpo":
                 screen.blit(dpo, (item[0], item[1]))
@@ -103,6 +112,9 @@ async def main():
                 pygame.draw.rect(screen, "blue", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
             elif item[4] == "gatedown":
                 pygame.draw.rect(screen, "pink", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
+            elif item[4] == "door":
+                pygame.draw.rect(screen, "black", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
+                pygame.draw.ellipse(screen, "black", pygame.Rect(item[0], item[1] - 46, item[2] - item[0], item[3] - item[1] - 46))
         if playermode == "ghost":
             screen.blit(ghost, pcoords)
         else:
