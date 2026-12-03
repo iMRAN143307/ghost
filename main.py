@@ -43,7 +43,7 @@ async def main():
     found = 0
     hnums = 1
     level1 = {(120, 300, 120 + HW, 300 + HH, "dpo"), (500, 330, 560, 390, "switch", 1), (650, 0, 675, 720, "gatedown", 1), (500, 410, 560, 470, "rock"), (900, 50, 1000, 200, "door")}
-    level2 = {}
+    level2 = {(120, 500, 120 + HW, 500 + HH, "dpo"), (720, 500, 120 + HW, 720 + HH, "dpo"), (610, 360, 670, 721, "wall"), (240, 500, 300, 560, "switch", 1), (840, 200, 900, 260, "rock")}
     level = level1
     current = copy.deepcopy(level1)
     fpsClock = pygame.time.Clock()
@@ -52,7 +52,6 @@ async def main():
     running = True
 
     while running:
-
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
@@ -66,6 +65,7 @@ async def main():
                 pcoords = [120.0, 720.0 - GH]
             if event.type == NEXT and level == level1:
                 level = level2
+                pygame.event.post(pygame.event.Event(RESET))
 
         keys = pygame.key.get_pressed()
         if keys[pygame.K_w]:
@@ -102,7 +102,7 @@ async def main():
             pcoords[1] = 720 - HH
         elif pcoords[1] < 0:
             pcoords[1] = 0
-        screen.fill((185, 100, 255))
+        screen.fill((165, 80, 245))
         for item in current:
             if item[4] == "dpo":
                 screen.blit(dpo, (item[0], item[1]))
@@ -112,9 +112,16 @@ async def main():
                 pygame.draw.rect(screen, "blue", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
             elif item[4] == "gatedown":
                 pygame.draw.rect(screen, "pink", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
+            elif item[4] == "wall":
+                pygame.draw.rect(screen, "red", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
             elif item[4] == "door":
                 pygame.draw.rect(screen, "black", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
                 pygame.draw.ellipse(screen, "black", pygame.Rect(item[0], item[1] - 46, item[2] - item[0], item[3] - item[1] - 46))
+                if playermode == "po" and item[0] < pcoords[0] + HW < item[2] and item[1] < pcoords[1] + HH < item[3]:
+                    playermode = "ghost"
+                    hnums -= 1
+                    if hnums == 0:
+                        pygame.event.post(pygame.event.Event(NEXT))
         if playermode == "ghost":
             screen.blit(ghost, pcoords)
         else:
