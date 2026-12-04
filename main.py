@@ -38,12 +38,13 @@ async def main():
     ghost = load_and_scale("ghost", (GW, GH), True)
 
     playermode = "ghost"
+    switches_hit = set()
     pcoords = [120.0, 720.0 - GH]
     buttondelay = 20
     found = 0
     hnums = 1
     level1 = {(120, 300, 120 + HW, 300 + HH, "dpo"), (500, 330, 560, 390, "switch", 1), (650, 0, 675, 720, "gatedown", 1), (500, 410, 560, 470, "rock"), (900, 50, 1000, 200, "door")}
-    level2 = {(120, 500, 120 + HW, 500 + HH, "dpo"), (720, 500, 120 + HW, 720 + HH, "dpo"), (610, 360, 670, 721, "wall"), (240, 500, 300, 560, "switch", 1), (840, 200, 900, 260, "rock")}
+    level2 = {(120, 500, 120 + HW, 500 + HH, "dpo", 1), (720, 500, 720 + HW, 500 + HH, "dpo", 2), (610, 360, 670, 721, "wall"), (240, 500, 300, 560, "switch", 1), (840, 200, 900, 260, "rock")}
     level = level1
     current = copy.deepcopy(level1)
     fpsClock = pygame.time.Clock()
@@ -63,6 +64,7 @@ async def main():
                 playermode = "ghost"
                 current = copy.deepcopy(level)
                 pcoords = [120.0, 720.0 - GH]
+                switches_hit = set()
             if event.type == NEXT and level == level1:
                 level = level2
                 pygame.event.post(pygame.event.Event(RESET))
@@ -104,14 +106,23 @@ async def main():
             pcoords[1] = 0
         screen.fill((165, 80, 245))
         for item in current:
-            if item[4] == "dpo":
-                screen.blit(dpo, (item[0], item[1]))
-            elif item[4] == "rock":
+            if item[4] == "rock":
                 pygame.draw.rect(screen, "grey", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
             elif item[4] == "switch":
                 pygame.draw.rect(screen, "blue", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
+                if playermode == "po" and item[0] < pcoords[0] + (HW/2) < item[2] and item[1] < pcoords[1] + HH < item[3]:
+                    switches_hit.add(item[5])
+                elif item[5] in switches_hit:
+                    switches_hit.remove(item[5])
+            elif item[4] == "gateup":
+                if item[5] not in switches_hit:
+                    current.add((item[0], item[1], item[2], item[3], "gatedown", item[5]))
+                    current.remove(item)
             elif item[4] == "gatedown":
                 pygame.draw.rect(screen, "pink", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
+                if item[5] in switches_hit:
+                    current.add((item[0], item[1], item[2], item[3], "gateup", item[5]))
+                    current.remove(item)
             elif item[4] == "wall":
                 pygame.draw.rect(screen, "red", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
             elif item[4] == "door":
@@ -122,6 +133,9 @@ async def main():
                     hnums -= 1
                     if hnums == 0:
                         pygame.event.post(pygame.event.Event(NEXT))
+        for item in current:
+            if item[4] == "dpo":
+                screen.blit(dpo, (item[0], item[1]))
         if playermode == "ghost":
             screen.blit(ghost, pcoords)
         else:
