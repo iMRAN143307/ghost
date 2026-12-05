@@ -46,6 +46,7 @@ async def main():
     level1 = {(120, 300, 120 + HW, 300 + HH, "dpo"), (500, 330, 560, 390, "switch", 1), (650, 0, 675, 720, "gatedown", 1), (500, 410, 560, 470, "rock"), (900, 50, 1000, 200, "door")}
     level2 = {(120, 500, 120 + HW, 500 + HH, "dpo", 1), (720, 500, 720 + HW, 500 + HH, "dpo", 2), (610, 360, 670, 721, "wall"), (240, 500, 300, 560, "switch", 1), (840, 200, 900, 260, "rock")}
     level = level1
+    dpopos = {149.5}
     current = copy.deepcopy(level1)
     fpsClock = pygame.time.Clock()
     dt = 0
@@ -57,10 +58,12 @@ async def main():
             if event.type == pygame.QUIT:
                 running = False
             if event.type == RESET:
+                dpopos = set()
                 hnums = 0
                 for item in level:
                     if item[4] == "dpo":
                         hnums += 1
+                        dpopos.add((item[0] + item[2])/2)
                 playermode = "ghost"
                 current = copy.deepcopy(level)
                 pcoords = [120.0, 720.0 - GH]
@@ -87,10 +90,12 @@ async def main():
                     playermode = "po"
                     found = 1
                     current.remove(item)
+                    dpopos.remove((item[0] + item[2]) / 2)
                     break
             if found == 0 and playermode == "po":
                 playermode = "ghost"
                 current.add((pcoords[0], pcoords[1], pcoords[0] + HW, pcoords[1] + HH, "dpo"))
+                dpopos.add((pcoords[0] + pcoords[0] + HW) / 2)
             buttondelay = 20
         if pcoords[0] > 1280 - GW and playermode == "ghost":
             pcoords[0] = 1280 - GW
@@ -109,10 +114,15 @@ async def main():
             if item[4] == "rock":
                 pygame.draw.rect(screen, "grey", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
             elif item[4] == "switch":
+                bucket = 0
                 pygame.draw.rect(screen, "blue", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
                 if playermode == "po" and item[0] < pcoords[0] + (HW/2) < item[2] and item[1] < pcoords[1] + HH < item[3]:
                     switches_hit.add(item[5])
-                elif item[5] in switches_hit:
+                    bucket = 1
+                for dpopo in dpopos:
+                    if item[0] < dpopo < item[2]:
+                        bucket = 1
+                if item[5] in switches_hit and bucket == 0:
                     switches_hit.remove(item[5])
             elif item[4] == "gateup":
                 if item[5] not in switches_hit:
@@ -123,6 +133,10 @@ async def main():
                 if item[5] in switches_hit:
                     current.add((item[0], item[1], item[2], item[3], "gateup", item[5]))
                     current.remove(item)
+                if pcoords[0] < item[0] < pcoords[0] + HW and playermode == "po":
+                    pcoords[0] = item[0] - HW
+                elif pcoords[0] < item[2] < pcoords[0] + HW and playermode == "po": #CHECK THE LOGIC ON THIS ONE
+                    pcoords[0] = item[0]
             elif item[4] == "wall":
                 pygame.draw.rect(screen, "red", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
             elif item[4] == "door":
