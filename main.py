@@ -112,6 +112,22 @@ async def main():
         screen.fill((165, 80, 245))
         for item in current:
             if item[4] == "rock":
+                if pcoords[0] < item[0] < pcoords[0] + HW and playermode == "po" and item[1] < pcoords[1] + (0.66*HH) < item[3]:
+                    current.remove(item)
+                    item = (item[0] + 500*dt, item[1], item[2] + 500*dt, item[3], item[4])
+                    current.add(item)
+                if pcoords[0] < item[2] < pcoords[0] + HW and playermode == "po" and item[1] < pcoords[1] + (0.66*HH) < item[3]:
+                    current.remove(item)
+                    item = (item[0] - 500*dt, item[1], item[2] - 500*dt, item[3], item[4])
+                    current.add(item)
+                if pcoords[1] < item[1] < pcoords[1] + HH and playermode == "po" and item[0] < pcoords[0] + (0.5*HW) < item[2]:
+                    current.remove(item)
+                    item = (item[0], item[1] + 500*dt, item[2], item[3] + 500*dt, item[4])
+                    current.add(item)
+                if pcoords[1] < item[3] < pcoords[1] + HH and playermode == "po" and item[0] < pcoords[0] + (0.5*HW) < item[2]:
+                    current.remove(item)
+                    item = (item[0], item[1] - 500*dt, item[2], item[3] - 500*dt, item[4])
+                    current.add(item)
                 pygame.draw.rect(screen, "grey", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
             elif item[4] == "switch":
                 bucket = 0
@@ -135,7 +151,7 @@ async def main():
                     current.remove(item)
                 if pcoords[0] < item[0] < pcoords[0] + HW and playermode == "po":
                     pcoords[0] = item[0] - HW
-                elif pcoords[0] < item[2] < pcoords[0] + HW and playermode == "po": #CHECK THE LOGIC ON THIS ONE
+                elif pcoords[0] < item[2] < pcoords[0] + HW and playermode == "po":
                     pcoords[0] = item[0]
             elif item[4] == "wall":
                 pygame.draw.rect(screen, "red", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
