@@ -47,6 +47,7 @@ async def main():
     level2 = {(120, 500, 120 + HW, 500 + HH, "dpo", 1), (720, 500, 720 + HW, 500 + HH, "dpo", 2), (610, 360, 670, 721, "wall"), (240, 500, 300, 560, "switch", 1), (840, 200, 900, 260, "rock")}
     level = level1
     dpopos = {149.5}
+    rpos = {(530, 440)}
     current = copy.deepcopy(level1)
     fpsClock = pygame.time.Clock()
     dt = 0
@@ -59,11 +60,15 @@ async def main():
                 running = False
             if event.type == RESET:
                 dpopos = set()
+                rpos = set()
                 hnums = 0
                 for item in level:
                     if item[4] == "dpo":
                         hnums += 1
                         dpopos.add((item[0] + item[2])/2)
+                    elif item[4] == "rock":
+                        temprpo = (item[0] + 30, item[1] + 30)
+                        rpos.add(temprpo)
                 playermode = "ghost"
                 current = copy.deepcopy(level)
                 pcoords = [120.0, 720.0 - GH]
@@ -111,25 +116,7 @@ async def main():
             pcoords[1] = 0
         screen.fill((165, 80, 245))
         for item in current:
-            if item[4] == "rock":
-                if pcoords[0] < item[0] < pcoords[0] + HW and playermode == "po" and item[1] < pcoords[1] + (0.66*HH) < item[3]:
-                    current.remove(item)
-                    item = (item[0] + 500*dt, item[1], item[2] + 500*dt, item[3], item[4])
-                    current.add(item)
-                if pcoords[0] < item[2] < pcoords[0] + HW and playermode == "po" and item[1] < pcoords[1] + (0.66*HH) < item[3]:
-                    current.remove(item)
-                    item = (item[0] - 500*dt, item[1], item[2] - 500*dt, item[3], item[4])
-                    current.add(item)
-                if pcoords[1] < item[1] < pcoords[1] + HH and playermode == "po" and item[0] < pcoords[0] + (0.5*HW) < item[2]:
-                    current.remove(item)
-                    item = (item[0], item[1] + 500*dt, item[2], item[3] + 500*dt, item[4])
-                    current.add(item)
-                if pcoords[1] < item[3] < pcoords[1] + HH and playermode == "po" and item[0] < pcoords[0] + (0.5*HW) < item[2]:
-                    current.remove(item)
-                    item = (item[0], item[1] - 500*dt, item[2], item[3] - 500*dt, item[4])
-                    current.add(item)
-                pygame.draw.rect(screen, "grey", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
-            elif item[4] == "switch":
+            if item[4] == "switch":
                 bucket = 0
                 pygame.draw.rect(screen, "blue", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
                 if playermode == "po" and item[0] < pcoords[0] + (HW/2) < item[2] and item[1] < pcoords[1] + HH < item[3]:
@@ -137,6 +124,9 @@ async def main():
                     bucket = 1
                 for dpopo in dpopos:
                     if item[0] < dpopo < item[2]:
+                        bucket = 1
+                for rpo in rpos:
+                    if item[0] < rpo[0] < item[2] and item[1] < rpo[1] < item[3]:
                         bucket = 1
                 if item[5] in switches_hit and bucket == 0:
                     switches_hit.remove(item[5])
@@ -164,6 +154,32 @@ async def main():
                     if hnums == 0:
                         pygame.event.post(pygame.event.Event(NEXT))
         for item in current:
+            if item[4] == "rock":
+                if pcoords[0] < item[0] < pcoords[0] + HW and playermode == "po" and item[1] < pcoords[1] + (0.66*HH) < item[3]:
+                    current.remove(item)
+                    rpos.remove((item[0] + 30, item[1] + 30))
+                    item = (item[0] + 500*dt, item[1], item[2] + 500*dt, item[3], item[4])
+                    rpos.add((item[0] + 30, item[1] + 30))
+                    current.add(item)
+                if pcoords[0] < item[2] < pcoords[0] + HW and playermode == "po" and item[1] < pcoords[1] + (0.66*HH) < item[3]:
+                    current.remove(item)
+                    rpos.remove((item[0] + 30, item[1] + 30))
+                    item = (item[0] - 500*dt, item[1], item[2] - 500*dt, item[3], item[4])
+                    rpos.add((item[0] + 30, item[1] + 30))
+                    current.add(item)
+                if pcoords[1] < item[1] < pcoords[1] + HH and playermode == "po" and item[0] < pcoords[0] + (0.5*HW) < item[2]:
+                    current.remove(item)
+                    rpos.remove((item[0] + 30, item[1] + 30))
+                    item = (item[0], item[1] + 500*dt, item[2], item[3] + 500*dt, item[4])
+                    rpos.add((item[0] + 30, item[1] + 30))
+                    current.add(item)
+                if pcoords[1] < item[3] < pcoords[1] + HH and playermode == "po" and item[0] < pcoords[0] + (0.5*HW) < item[2]:
+                    current.remove(item)
+                    rpos.remove((item[0] + 30, item[1] + 30))
+                    item = (item[0], item[1] - 500*dt, item[2], item[3] - 500*dt, item[4])
+                    rpos.add((item[0] + 30, item[1] + 30))
+                    current.add(item)
+                pygame.draw.rect(screen, "grey", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
             if item[4] == "dpo":
                 screen.blit(dpo, (item[0], item[1]))
         if playermode == "ghost":
