@@ -44,7 +44,7 @@ async def main():
     found = 0
     hnums = 1
     level1 = {(120, 300, 120 + HW, 300 + HH, "dpo"), (500, 330, 560, 390, "switch", 1), (650, 0, 675, 720, "gatedown", 1), (500, 410, 560, 470, "rock"), (900, 50, 1000, 200, "door")}
-    level2 = {(120, 500, 120 + HW, 500 + HH, "dpo", 1), (720, 500, 720 + HW, 500 + HH, "dpo", 2), (610, 360, 670, 721, "wall"), (240, 500, 300, 560, "switch", 1), (840, 200, 900, 260, "rock")}
+    level2 = {(120, 500, 120 + HW, 500 + HH, "dpo", 1), (720, 500, 720 + HW, 500 + HH, "dpo", 2), (610, 360, 670, 721, "wall"), (240, 500, 300, 560, "switch", 1), (840, 200, 900, 260, "rock"), (600, 50, 700, 200, "door"), (0, 350, 1280, 370, "gatedown", 1)}
     level = level1
     dpopos = {149.5}
     rpos = {(530, 440)}
@@ -120,14 +120,15 @@ async def main():
                 bucket = 0
                 pygame.draw.rect(screen, "blue", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
                 if playermode == "po" and item[0] < pcoords[0] + (HW/2) < item[2] and item[1] < pcoords[1] + HH < item[3]:
-                    switches_hit.add(item[5])
                     bucket = 1
                 for dpopo in dpopos:
                     if item[0] < dpopo < item[2]:
                         bucket = 1
                 for rpo in rpos:
-                    if item[0] < rpo[0] < item[2] and item[1] < rpo[1] < item[3]:
+                    if item[0] - 30 < rpo[0] < item[2] + 30 and item[1] - 30 < rpo[1] < item[3] + 30:
                         bucket = 1
+                if bucket == 1:
+                    switches_hit.add(item[5])
                 if item[5] in switches_hit and bucket == 0:
                     switches_hit.remove(item[5])
             elif item[4] == "gateup":
@@ -143,6 +144,10 @@ async def main():
                     pcoords[0] = item[0] - HW
                 elif pcoords[0] < item[2] < pcoords[0] + HW and playermode == "po":
                     pcoords[0] = item[0]
+                elif pcoords[1] < item[1] < pcoords[1] + HW and playermode == "po":
+                    pcoords[1] = item[1]
+                elif pcoords[1] < item[3] < pcoords[1] + HW and playermode == "po":
+                    pcoords[1] = item[1] + HW
             elif item[4] == "wall":
                 pygame.draw.rect(screen, "red", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
             elif item[4] == "door":
