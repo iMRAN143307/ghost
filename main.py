@@ -143,13 +143,17 @@ async def main():
                 if pcoords[0] < item[0] < pcoords[0] + HW and playermode == "po":
                     pcoords[0] = item[0] - HW
                 elif pcoords[0] < item[2] < pcoords[0] + HW and playermode == "po":
-                    pcoords[0] = item[0]
+                    pcoords[0] = item[0] + 1000
                 elif pcoords[1] < item[1] < pcoords[1] + HW and playermode == "po":
                     pcoords[1] = item[1]
                 elif pcoords[1] < item[3] < pcoords[1] + HW and playermode == "po":
                     pcoords[1] = item[1] + HW
             elif item[4] == "wall":
                 pygame.draw.rect(screen, "red", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
+                if pcoords[0] < item[0] < pcoords[0] + HW and pcoords[1] + HH > item[1] and playermode == "po":
+                    pcoords[0] = item[0] - HW
+                elif pcoords[0] < item[2] < pcoords[0] + HW and pcoords[1] + HH > item[1] and playermode == "po":
+                    pcoords[0] += 500 * dt
             elif item[4] == "door":
                 pygame.draw.rect(screen, "black", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
                 pygame.draw.ellipse(screen, "black", pygame.Rect(item[0], item[1] - 46, item[2] - item[0], item[3] - item[1] - 46))
@@ -160,13 +164,13 @@ async def main():
                         pygame.event.post(pygame.event.Event(NEXT))
         for item in current:
             if item[4] == "rock":
-                if pcoords[0] < item[0] < pcoords[0] + HW and playermode == "po" and item[1] < pcoords[1] + (0.66*HH) < item[3]:
+                if pcoords[0] < item[0] < pcoords[0] + HW and playermode == "po" and item[1] < pcoords[1] + (0.5*HH) < item[3]:
                     current.remove(item)
                     rpos.remove((item[0] + 30, item[1] + 30))
                     item = (item[0] + 500*dt, item[1], item[2] + 500*dt, item[3], item[4])
                     rpos.add((item[0] + 30, item[1] + 30))
                     current.add(item)
-                if pcoords[0] < item[2] < pcoords[0] + HW and playermode == "po" and item[1] < pcoords[1] + (0.66*HH) < item[3]:
+                if pcoords[0] < item[2] < pcoords[0] + HW and playermode == "po" and item[1] < pcoords[1] + (0.5*HH) < item[3]:
                     current.remove(item)
                     rpos.remove((item[0] + 30, item[1] + 30))
                     item = (item[0] - 500*dt, item[1], item[2] - 500*dt, item[3], item[4])
