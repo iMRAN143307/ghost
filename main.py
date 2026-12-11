@@ -45,6 +45,7 @@ async def main():
     hnums = 1
     level1 = {(120, 300, 120 + HW, 300 + HH, "dpo"), (500, 330, 560, 390, "switch", 1), (650, 0, 675, 720, "gatedown", 1), (500, 410, 560, 470, "rock"), (900, 50, 1000, 200, "door")}
     level2 = {(120, 500, 120 + HW, 500 + HH, "dpo", 1), (720, 500, 720 + HW, 500 + HH, "dpo", 2), (610, 360, 670, 721, "wall"), (240, 500, 300, 560, "switch", 1), (840, 200, 900, 260, "rock"), (600, 50, 700, 200, "door"), (0, 350, 1280, 370, "gatedown", 1)}
+    level3 = {(90, 550, 90 + HW, 550 + HH, "dpo"), (165, 300, 185, 720, "salt"), (640, 0, 660, 400, "salt"), (640, 400, 1280, 420, "salt"), (900, 240, 900 + HW, 240 + HH, "dpo"), (900, 50, 1000, 200, "door")}
     level = level1
     dpopos = {149.5}
     rpos = {(530, 440)}
@@ -71,11 +72,16 @@ async def main():
                         rpos.add(temprpo)
                 playermode = "ghost"
                 current = copy.deepcopy(level)
-                pcoords = [120.0, 720.0 - GH]
+                pcoords = [120.0, 720.0 - GH] #change to make level-dependent
                 switches_hit = set()
-            if event.type == NEXT and level == level1:
-                level = level2
-                pygame.event.post(pygame.event.Event(RESET))
+            if event.type == NEXT:
+                if level == level1:
+                    level = level2
+                    pygame.event.post(pygame.event.Event(RESET))
+                elif level == level2:
+                    level = level3
+                    pygame.event.post(pygame.event.Event(RESET))
+
 
         keys = pygame.key.get_pressed()
         if keys[pygame.K_w]:
@@ -162,6 +168,16 @@ async def main():
                     hnums -= 1
                     if hnums == 0:
                         pygame.event.post(pygame.event.Event(NEXT))
+            elif item[4] == "salt":
+                pygame.draw.rect(screen, "cyan", pygame.Rect(item[0], item[1], item[2] - item[0], item[3] - item[1]))
+                if pcoords[0] < item[0] < pcoords[0] + GW and pcoords[1] + GH > item[1] and pcoords[1] < item[3] and playermode == "ghost":
+                    pcoords[0] = item[0] - GW
+                elif pcoords[0] < item[2] < pcoords[0] + GW and pcoords[1] + GH > item[1] and pcoords[1] < item[3] and playermode == "ghost":
+                    pcoords[0] += 500 * dt
+                elif pcoords[1] < item[1] < pcoords[1] + GW and pcoords[0] + GW > item[3] and playermode == "ghost":
+                    pcoords[1] = item[1]
+                elif pcoords[1] < item[3] < pcoords[1] + GW and pcoords[0] + GW > item[3] and playermode == "ghost":
+                    pcoords[1] = item[1] + GW
         for item in current:
             if item[4] == "rock":
                 if pcoords[0] < item[0] < pcoords[0] + HW and playermode == "po" and item[1] < pcoords[1] + (0.5*HH) < item[3]:
