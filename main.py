@@ -46,6 +46,7 @@ async def main():
     level1 = {(120, 300, 120 + HW, 300 + HH, "dpo"), (500, 330, 560, 390, "switch", 1), (650, 0, 675, 720, "gatedown", 1), (500, 410, 560, 470, "rock"), (900, 50, 1000, 200, "door")}
     level2 = {(120, 500, 120 + HW, 500 + HH, "dpo", 1), (720, 500, 720 + HW, 500 + HH, "dpo", 2), (610, 360, 670, 721, "wall"), (240, 500, 300, 560, "switch", 1), (840, 200, 900, 260, "rock"), (600, 50, 700, 200, "door"), (0, 350, 1280, 370, "gatedown", 1)}
     level3 = {(90, 550, 90 + HW, 550 + HH, "dpo"), (165, 300, 185, 720, "salt"), (640, 0, 660, 400, "salt"), (640, 400, 1280, 420, "salt"), (900, 240, 900 + HW, 240 + HH, "dpo"), (900, 50, 1000, 200, "door")}
+    level4 = {(10, 260, 10 + HW, 260 + HH, "dpo"), (120, 530, 180, 590, "switch", 1), (90, 50, 190, 200, "door"), (220, 0, 240, 720, "gatedown", 2)}
     level = level1
     dpopos = {149.5}
     rpos = {(530, 440)}
@@ -80,6 +81,9 @@ async def main():
                     pygame.event.post(pygame.event.Event(RESET))
                 elif level == level2:
                     level = level3
+                    pygame.event.post(pygame.event.Event(RESET))
+                elif level == level3:
+                    level = level4
                     pygame.event.post(pygame.event.Event(RESET))
 
 
